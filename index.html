@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound Transforms — A History and a Practical Guide</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --bg: #0a0b0f;
+  --bg2: #12141c;
+  --bg3: #1a1d2a;
+  --fg: #d4d6e0;
+  --fg-dim: #8a8d9a;
+  --accent: #e8a44a;
+  --accent2: #4a9de8;
+  --accent3: #5ce89a;
+  --accent4: #e85a7a;
+  --accent5: #b06ae8;
+  --border: #2a2d3a;
+  --glow: rgba(232,164,74,0.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--fg);font-family:'Palatino Linotype','Book Antiqua',Palatino,'Georgia',serif;line-height:1.75;overflow-x:hidden}
+::selection{background:var(--accent);color:var(--bg)}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
+a:hover{border-bottom-color:var(--accent)}
+
+header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+header canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.35}
+header .content{position:relative;z-index:1;max-width:860px}
+header h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:300;letter-spacing:.05em;color:var(--accent);text-shadow:0 0 60px rgba(232,164,74,.3);margin-bottom:.5em}
+header h1 em{font-style:italic;color:var(--fg);font-weight:400}
+header .subtitle{font-size:1.15rem;color:var(--fg-dim);max-width:680px;margin:0 auto 2em}
+header .people{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-bottom:2em}
+header .people span{font-size:.95rem;color:var(--fg);padding:.4em 1em;border:1px solid var(--border);border-radius:2px;background:rgba(26,29,42,.7)}
+
+nav#toc{position:sticky;top:0;z-index:100;background:rgba(10,11,15,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.6rem 1rem;overflow-x:auto;white-space:nowrap;text-align:center}
+nav#toc a{display:inline-block;font-size:.8rem;color:var(--fg-dim);padding:.3em .8em;margin:0 .1em;letter-spacing:.04em;text-transform:uppercase;font-family:'Lucida Console',Monaco,monospace;transition:color .2s;border-bottom:none}
+nav#toc a:hover,nav#toc a.active{color:var(--accent)}
+
+section{max-width:900px;margin:0 auto;padding:4rem 1.5rem;border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:none}
+h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:300;color:var(--accent);margin-bottom:.3em;letter-spacing:.03em}
+h2 .num{font-family:'Lucida Console',Monaco,monospace;font-size:.7em;color:var(--fg-dim);margin-right:.5em}
+h3{font-size:1.2rem;color:var(--accent2);margin:2em 0 .5em;font-weight:400}
+p{margin-bottom:1.2em}
+.lead{font-size:1.08rem;color:var(--fg);margin-bottom:1.5em}
+
+.viz{margin:2em 0;background:var(--bg2);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.viz canvas{display:block;width:100%;cursor:crosshair}
+.viz-caption{font-size:.8rem;color:var(--fg-dim);padding:.6em 1em;border-top:1px solid var(--border);font-family:'Lucida Console',Monaco,monospace}
+
+.controls{display:flex;flex-wrap:wrap;gap:.8rem;padding:.8em 1em;background:var(--bg3);border-top:1px solid var(--border);align-items:center}
+.controls label{font-size:.78rem;color:var(--fg-dim);font-family:'Lucida Console',Monaco,monospace;display:flex;align-items:center;gap:.4em}
+.controls input[type="range"]{width:120px;accent-color:var(--accent)}
+.controls select{background:var(--bg);color:var(--fg);border:1px solid var(--border);padding:.3em .5em;font-size:.78rem;border-radius:2px;font-family:inherit}
+.controls button,.btn{background:var(--accent);color:var(--bg);border:none;padding:.4em 1em;font-size:.78rem;font-family:'Lucida Console',Monaco,monospace;cursor:pointer;border-radius:2px;letter-spacing:.03em;transition:background .2s}
+.controls button:hover,.btn:hover{background:#f0b860}
+.btn-outline{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.btn-outline:hover{background:var(--accent);color:var(--bg)}
+
+.math{display:block;text-align:center;padding:1.4em 1.2em;margin:1.5em 0;background:var(--bg2);border-left:3px solid var(--accent);font-size:1.15rem;color:var(--fg);overflow-x:auto;border-radius:0 4px 4px 0}
+.math .katex{font-size:1.25em}
+
+.timeline{position:relative;padding:1em 0 1em 2em;margin:2em 0}
+.timeline::before{content:'';position:absolute;left:.6em;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:1.8em;padding-left:1.5em}
+.timeline-item::before{content:'';position:absolute;left:-1.95em;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.timeline-year{font-family:'Lucida Console',Monaco,monospace;color:var(--accent);font-size:.85rem;margin-bottom:.2em}
+.timeline-text{font-size:.92rem;color:var(--fg-dim)}
+.timeline-item.stft::before{background:var(--accent2)}
+.timeline-item.stft .timeline-year{color:var(--accent2)}
+.timeline-item.wavelet::before{background:var(--accent5)}
+.timeline-item.wavelet .timeline-year{color:var(--accent5)}
+.timeline-item.cqt::before{background:var(--accent3)}
+.timeline-item.cqt .timeline-year{color:var(--accent3)}
+.timeline-item.codec::before{background:var(--accent4)}
+.timeline-item.codec .timeline-year{color:var(--accent4)}
+
+blockquote{border-left:3px solid var(--accent5);padding:.8em 1.2em;margin:1.5em 0;color:var(--fg-dim);font-style:italic;background:rgba(176,106,232,.05)}
+blockquote cite{display:block;font-size:.85rem;color:var(--accent5);margin-top:.5em;font-style:normal}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;margin:1.5em 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;margin:1.5em 0}
+@media(max-width:800px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1.2em}
+.card h4{font-size:1rem;color:var(--accent);margin-bottom:.6em;font-weight:400;letter-spacing:.03em}
+.card.stft h4{color:var(--accent2)}
+.card.wavelet h4{color:var(--accent5)}
+.card.cqt h4{color:var(--accent3)}
+.card.codec h4{color:var(--accent4)}
+.card p{font-size:.9rem;color:var(--fg-dim);margin-bottom:.6em}
+.card p:last-child{margin-bottom:0}
+
+.comparison-table{margin:1.5em 0;font-size:.9rem}
+.comparison-table table{width:100%;border-collapse:collapse;background:var(--bg2);border:1px solid var(--border)}
+.comparison-table th,.comparison-table td{border:1px solid var(--border);padding:.5em .8em;text-align:left;vertical-align:top}
+.comparison-table th{background:var(--bg3);color:var(--accent);font-weight:500;font-family:'Lucida Console',Monaco,monospace;font-size:.82rem;letter-spacing:.03em;text-transform:uppercase}
+.comparison-table td{color:var(--fg-dim);font-size:.85rem}
+.comparison-table .good{color:var(--accent3)}
+.comparison-table .bad{color:var(--accent4)}
+.comparison-table .mid{color:var(--fg)}
+
+.references{margin-top:2em;padding:1.5em;background:var(--bg2);border:1px solid var(--border);border-radius:4px}
+.references h3{margin-top:0}
+.references ol{padding-left:1.5em}
+.references li{font-size:.85rem;color:var(--fg-dim);margin-bottom:.5em;line-height:1.5}
+.references li em{color:var(--fg)}
+
+.related-box{margin-top:2em;padding:1.4em 1.6em;background:var(--bg2);border:1px solid var(--accent);border-radius:4px}
+.related-box h3{color:var(--accent);margin-top:0}
+.related-box ul{padding-left:1.2em;list-style:none}
+.related-box li{font-size:.95rem;color:var(--fg-dim);margin-bottom:.6em;position:relative;padding-left:1em}
+.related-box li::before{content:'→';position:absolute;left:0;color:var(--accent)}
+.related-box li a{font-weight:500;color:var(--fg)}
+.related-box li a:hover{color:var(--accent)}
+
+footer{text-align:center;padding:3em 1.5em;color:var(--fg-dim);font-size:.85rem;border-top:1px solid var(--border)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--fg-dim)}
+
+.expandable{margin:1.5em 0;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.expandable summary{padding:.8em 1.2em;background:var(--bg3);cursor:pointer;font-size:.9rem;color:var(--accent5);font-family:'Lucida Console',Monaco,monospace;letter-spacing:.03em;list-style:none;display:flex;align-items:center;gap:.5em}
+.expandable summary::before{content:'▶';font-size:.7em;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+.expandable summary:hover{color:var(--fg)}
+.expandable .inner{padding:1.2em 1.4em;background:rgba(176,106,232,.04)}
+.expandable .inner p{margin-bottom:.8em}
+.expandable .inner p:last-child{margin-bottom:0}
+
+.note{font-size:.85rem;color:var(--fg-dim);margin:1em 0;padding:.6em 1em;border-left:2px solid var(--accent3);background:rgba(92,232,154,.05)}
+
+.flag{display:inline-block;padding:.1em .5em;margin-right:.4em;border-radius:2px;font-family:'Lucida Console',Monaco,monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+.flag-stft{background:rgba(74,157,232,0.18);color:var(--accent2);border:1px solid var(--accent2)}
+.flag-wavelet{background:rgba(176,106,232,0.18);color:var(--accent5);border:1px solid var(--accent5)}
+.flag-cqt{background:rgba(92,232,154,0.18);color:var(--accent3);border:1px solid var(--accent3)}
+.flag-mdct{background:rgba(232,90,122,0.18);color:var(--accent4);border:1px solid var(--accent4)}
+.flag-mfcc{background:rgba(232,164,74,0.18);color:var(--accent);border:1px solid var(--accent)}
+
+.decision-tree{margin:2em 0;padding:1.4em;background:var(--bg2);border:1px solid var(--border);border-radius:4px}
+.dt-node{padding:.5em .8em;margin:.4em 0;border-left:2px solid var(--accent);background:rgba(232,164,74,0.04);font-size:.92rem}
+.dt-q{color:var(--fg);font-weight:500}
+.dt-a{margin-left:1.5em;color:var(--fg-dim);border-left:2px solid var(--border);padding-left:.7em;margin-top:.4em}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HERO                                                           -->
+<!-- ============================================================ -->
+<header>
+  <canvas id="heroCanvas"></canvas>
+  <div class="content">
+    <h1>Sound Transforms</h1>
+    <p class="subtitle">
+      Two centuries of listening through mathematics — from Fourier's infinite sinusoids
+      to Gabor's atoms, the phase vocoder, Morlet's wavelets, Brown's Constant-Q, Princen's
+      MDCT, and the mel-spectrograms that feed modern neural networks. How they came to
+      be, how preferences shifted, and practically which you should reach for today.
+    </p>
+    <div class="people">
+      <span>STFT</span>
+      <span>CWT / DWT</span>
+      <span>Constant-Q</span>
+      <span>MDCT</span>
+      <span>MFCC</span>
+    </div>
+    <a href="#ch1" class="btn">Begin the story ↓</a>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<!-- TOC                                                            -->
+<!-- ============================================================ -->
+<nav id="toc">
+  <a href="#ch1">1 · Prehistory</a>
+  <a href="#ch2">2 · The STFT Era</a>
+  <a href="#ch3">3 · Wavelets</a>
+  <a href="#ch4">4 · Constant-Q</a>
+  <a href="#ch5">5 · Codecs (MDCT)</a>
+  <a href="#ch6">6 · MFCC &amp; ASR</a>
+  <a href="#ch7">7 · Modern</a>
+  <a href="#ch8">8 · Compared</a>
+  <a href="#ch9">9 · Decision</a>
+  <a href="#ch10">10 · Today</a>
+</nav>
+
+<!-- ============================================================ -->
+<!-- CH 1 · PREHISTORY                                              -->
+<!-- ============================================================ -->
+<section id="ch1">
+  <h2><span class="num">1</span>Prehistory — Before There Was a Problem</h2>
+  <p class="lead">
+    The story of time–frequency analysis for sound begins two centuries before the word
+    "spectrogram" existed. Joseph Fourier wrote down the idea that any reasonable
+    function is a sum of sinusoids in 1822. It would take until the 1940s for anyone
+    to notice that this formulation, however beautiful, is fundamentally at odds with
+    how sound actually behaves.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">1822</div>
+      <div class="timeline-text">
+        <strong>Joseph Fourier</strong> publishes <em>Théorie analytique de la chaleur</em>.
+        Any sufficiently well-behaved function is an integral of sinusoids. The
+        sinusoids, fatefully, run from $-\infty$ to $+\infty$ — they describe
+        <em>what</em> frequencies are present, never <em>when</em>.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1857</div>
+      <div class="timeline-text">
+        <strong>Hermann von Helmholtz</strong> publishes <em>On the Sensations of Tone</em>.
+        He proposes the basilar membrane as a bank of sharply-tuned resonators — what we
+        would now call a constant-Q filter bank. The psychological scale of pitch is
+        logarithmic; Fourier analysis is linear. Nobody yet sees this as a problem
+        because nobody yet uses Fourier analysis on sound.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1898</div>
+      <div class="timeline-text">
+        <strong>Arthur Schuster</strong> applies Fourier analysis to finite records of
+        sunspot data, calling his estimator the <em>periodogram</em>. This is the first
+        time Fourier gets truncated, and the first glimpse of a windowed spectrum.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1928 · 1933</div>
+      <div class="timeline-text">
+        <strong>Harry Nyquist</strong> (Bell Labs) and <strong>Vladimir Kotelnikov</strong>
+        (Moscow) independently establish the sampling theorem. <strong>Shannon</strong>
+        gives it its modern information-theoretic form in 1948. The groundwork for
+        discrete-time spectral analysis is laid.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1937</div>
+      <div class="timeline-text">
+        <strong>Stevens, Volkmann &amp; Newman</strong> publish the <em>mel scale</em> —
+        a psychological measurement of pitch perception that is approximately linear
+        below 500 Hz and logarithmic above. Twenty-five years later this scale will be
+        resurrected as the frequency axis of almost every machine-learning audio model.
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1946</div>
+      <div class="timeline-text">
+        <strong>Dennis Gabor</strong> — Nobel laureate (1971, for holography) — publishes
+        <em>"Theory of Communication"</em> (J. IEE 93(3), 429–457). Gabor introduces
+        <em>logons</em>: Gaussian-windowed sinusoids, each occupying a minimum-area
+        rectangle in the time–frequency plane. This single paper contains, in embryonic
+        form, every idea in this guide — the STFT, the uncertainty principle,
+        the wavelet transform, and by extension the constant-Q transform and the MDCT.
+        Nothing in the field quite escapes Gabor's shadow.
+      </div>
+    </div>
+  </div>
+
+  <blockquote>
+    "If we adopt the view that frequencies are conceived as something which fills the
+    whole of time $(-\infty,+\infty)$, then of course any change of frequency can only
+    be fictitious. … But in physical measurements on time-varying processes, the
+    transient frequencies which we measure have a real meaning as time-frequency data."
+    <cite>— Dennis Gabor, <em>Theory of Communication</em>, 1946</cite>
+  </blockquote>
+
+  <h3>The problem Gabor identified</h3>
+  <p>
+    Gabor saw that classical Fourier analysis gives an unconditional answer to
+    <em>which</em> frequencies are present but says nothing about <em>when</em>. For
+    communication signals — the phone call, the radio broadcast, the musical note —
+    this is not just an inconvenience: it is a fundamental mismatch with the physics of
+    the problem. His response was a single-stroke concept: describe a signal as a sum
+    of localised time–frequency atoms, each Gaussian in time and Gaussian in frequency,
+    each occupying a minimum-uncertainty rectangle.
+  </p>
+  <p>
+    Every transform in this guide is a specific realisation of Gabor's idea with a
+    particular choice of atom, tiling, and sampling lattice. Before we get there we
+    need the computational muscle that makes any of it tractable.
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 2 · THE STFT ERA                                            -->
+<!-- ============================================================ -->
+<section id="ch2">
+  <h2><span class="num">2</span>The STFT Era — Gabor Meets the Computer</h2>
+  <p class="lead">
+    For twenty years after Gabor, time–frequency analysis is a theoretical curiosity.
+    You cannot compute thousands of windowed DFTs per second on a vacuum-tube machine.
+    Then in 1965 Cooley &amp; Tukey rediscover the FFT, and within a year the phase
+    vocoder appears at Bell Labs. The fixed-window, uniform-frequency spectrogram
+    becomes the default view of sound.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item stft">
+      <div class="timeline-year">1965</div>
+      <div class="timeline-text">
+        <strong>James Cooley &amp; John Tukey</strong> publish the Fast Fourier Transform
+        (Math. Comp. 19(90), 297–301). Gauss had found pieces of it in 1805; Good and
+        Sande had independent versions. But the Cooley-Tukey FFT is what the DSP world
+        runs on. The STFT — a rolling window followed by a DFT — becomes feasible at
+        audio rates on general-purpose machines.
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1966</div>
+      <div class="timeline-text">
+        <strong>James L. Flanagan &amp; Roger Golden</strong> (Bell Labs) publish
+        <em>"Phase Vocoder"</em> (BSTJ 45(9)). A bank of narrow-band filters decomposes
+        speech into magnitude and phase per channel. Modify, resynthesise. Time-stretch
+        and pitch-shift become possible on real signals for the first time.
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1976 · 1980</div>
+      <div class="timeline-text">
+        <strong>Michael Portnoff</strong> (MIT) gives the STFT its rigorous
+        <em>filter-bank interpretation</em> and derives conditions for invertibility.
+        The STFT is now properly understood as a uniform bank of modulated bandpass
+        filters.
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1977</div>
+      <div class="timeline-text">
+        <strong>Jont Allen</strong> and, together with <strong>Lawrence Rabiner</strong>,
+        publish the unified analysis–synthesis STFT framework (Proc. IEEE 65(11)). The
+        Constant-Overlap-Add (COLA) condition and the weighted-overlap-add (WOLA)
+        algorithm get their names. This paper is still what most audio engineers learn
+        the STFT from.
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1978</div>
+      <div class="timeline-text">
+        <strong>F. J. Harris</strong> publishes the definitive window-function catalogue
+        (Proc. IEEE 66(1)). Every commercial spectrum analyser implements this paper's
+        windows: Hann, Hamming, Blackman, Kaiser, Nuttall. Same year:
+        <strong>Moorer</strong> brings the phase vocoder to computer music (JAES 26).
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1984</div>
+      <div class="timeline-text">
+        <strong>Griffin &amp; Lim</strong> publish the iterative phase-reconstruction
+        algorithm for magnitude-only STFTs (IEEE ASSP-32). It will sit unused on the
+        shelf for twenty-five years, and then — in 2016 — become the default fallback
+        for inverting the mel-spectrograms produced by neural text-to-speech systems.
+      </div>
+    </div>
+    <div class="timeline-item stft">
+      <div class="timeline-year">1999</div>
+      <div class="timeline-text">
+        <strong>Laroche &amp; Dolson</strong> introduce identity and scaled phase-locking
+        for the phase vocoder (IEEE SAP-7). The characteristic "phasiness" of earlier
+        implementations disappears; every Auto-Tune, Melodyne, and Elastique time-stretcher
+        descends from this paper.
+      </div>
+    </div>
+  </div>
+
+  <h3>What the STFT got right — and what it got wrong</h3>
+  <p>
+    By the 1980s the STFT had become the universal picture of sound. Two limitations
+    were visible the whole time but rarely stated:
+  </p>
+  <ol style="padding-left:1.5em;color:var(--fg-dim);font-size:.95rem;margin-bottom:1.5em">
+    <li style="margin-bottom:.6em"><strong>Fixed resolution.</strong> Every frequency gets the same time window. A
+      50 Hz bass note and a 5 kHz transient are both observed through the same
+      lens. Uselessly generous at the top, inadequately short at the bottom.</li>
+    <li><strong>Linear frequency axis.</strong> A 13-bit mantissa of frequency
+      resolution; the entire musical bottom two octaves compressed into a strip of
+      six DFT bins. Not at all how pitch perception works.</li>
+  </ol>
+  <p>
+    By 1985 both these gaps had been filled — by two independent revolutions in
+    Marseille and at Wellesley.
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 3 · WAVELETS                                                -->
+<!-- ============================================================ -->
+<section id="ch3">
+  <h2><span class="num">3</span>The Wavelet Revolution — Marseille, 1984</h2>
+  <p class="lead">
+    In the early 1980s, a geophysicist at Elf-Aquitaine called Jean Morlet was trying to
+    interpret seismic traces. The STFT was useless: the short pulses that matter for
+    exploration geophysics would vanish across the long windows needed to resolve the
+    low frequencies. He started writing down his own analysis functions — localised
+    wavelets whose width scaled with frequency. He had no rigorous theory. At
+    CNRS-Luminy in Marseille, the theoretical physicist Alex Grossmann did.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1980–82</div>
+      <div class="timeline-text">
+        <strong>Jean Morlet</strong>, working at Elf-Aquitaine, experiments with
+        "wavelets of constant shape" — analysis functions that scale rather than shift
+        in frequency. His intuition outruns the mathematics available to him.
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1984</div>
+      <div class="timeline-text">
+        <strong>Alex Grossmann &amp; Jean Morlet</strong> publish
+        <em>Decomposition of Hardy Functions into Square Integrable Wavelets of
+        Constant Shape</em> (SIAM J. Math. Anal. 15). The Continuous Wavelet Transform
+        is formalised; the admissibility condition and reconstruction formula appear.
+        The mathematical framework is the affine group (translation + dilation) — this
+        is what distinguishes wavelets from the STFT's Heisenberg-Weyl group
+        (translation + frequency shift).
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1985</div>
+      <div class="timeline-text">
+        <strong>Richard Kronland-Martinet</strong> at LMA-CNRS Marseille implements the
+        first real-time wavelet transform for audio, using the SYTER audio processor at
+        GRM, Paris. This is the first time a living ear hears wavelet-analysed sound.
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1987–88</div>
+      <div class="timeline-text">
+        <strong>Kronland-Martinet, Morlet &amp; Grossmann</strong> publish
+        <em>Analysis of Sound Patterns through Wavelet Transforms</em> (Int. J. Pattern
+        Recogn. Artif. Intell.) and, in the Computer Music Journal, the demonstration of
+        time-stretching, pitch-shifting, cross-synthesis and filtering — all in the
+        wavelet domain. The musical case for wavelets is now documented.
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1988</div>
+      <div class="timeline-text">
+        <strong>Ingrid Daubechies</strong> constructs the first family of orthonormal
+        compactly-supported wavelets (Comm. Pure Appl. Math. 41(7)). The CWT acquires a
+        critically-sampled discrete cousin with perfect reconstruction — the DWT.
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1989</div>
+      <div class="timeline-text">
+        <strong>Stéphane Mallat</strong> introduces multiresolution analysis and the
+        fast pyramidal DWT algorithm (IEEE PAMI 11(7)) — $O(N)$, faster than the FFT.
+        The DWT becomes the workhorse for image compression (JPEG 2000, 2000) and
+        signal denoising.
+      </div>
+    </div>
+    <div class="timeline-item wavelet">
+      <div class="timeline-year">1994</div>
+      <div class="timeline-text">
+        <strong>Donoho &amp; Johnstone</strong> publish wavelet shrinkage for denoising
+        (Biometrika 81(3)). Soft-thresholding small wavelet coefficients while leaving
+        large ones untouched becomes the standard technique for sparse-signal noise
+        removal — still in use 30 years later.
+      </div>
+    </div>
+  </div>
+
+  <h3>What wavelets gave the field</h3>
+  <p>
+    The CWT's gift to sound analysis is <strong>adaptive time–frequency resolution</strong>:
+    low frequencies get long observation windows and high frequencies get short ones,
+    automatically, because the analysis window scales with the oscillation period.
+    This is what Morlet intuited from seismic signals, what Kronland-Martinet demonstrated
+    for music, and what every audio-transient detector since has exploited. The DWT's
+    gift is <strong>sparse representation</strong>: musical sounds concentrate their
+    energy in a few large wavelet coefficients, which is the foundation of compression
+    and denoising.
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 4 · CONSTANT-Q                                              -->
+<!-- ============================================================ -->
+<section id="ch4">
+  <h2><span class="num">4</span>Constant-Q — Log Frequency, Finally</h2>
+  <p class="lead">
+    Wavelets were the mathematicians' answer to the fixed-resolution problem. The
+    musicians' answer arrived by a slightly different route: take the STFT, change
+    the frequency axis to logarithmic, and use a variable window length so each
+    musical semitone lands in its own bin. The result was simpler to implement than
+    the CWT and matched the piano keyboard exactly.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item cqt">
+      <div class="timeline-year">1978</div>
+      <div class="timeline-text">
+        <strong>J. E. Youngberg &amp; S. F. Boll</strong> present
+        <em>"Constant-Q Signal Analysis and Synthesis"</em> at ICASSP — the earliest
+        explicit call for a log-frequency transform in the DSP literature. The idea
+        sits mostly unnoticed for a decade.
+      </div>
+    </div>
+    <div class="timeline-item cqt">
+      <div class="timeline-year">1991</div>
+      <div class="timeline-text">
+        <strong>Judith C. Brown</strong>, at Wellesley College and the MIT Media Lab,
+        publishes <em>Calculation of a Constant Q Spectral Transform</em>
+        (JASA 89(1), 425–434). The canonical CQT is born — logarithmic bin spacing,
+        constant quality factor, Hamming-windowed complex exponentials of bin-dependent
+        length. Brown demonstrates it on piano and violin. For musical signals the
+        pictures are dramatically more readable than STFT spectrograms.
+      </div>
+    </div>
+    <div class="timeline-item cqt">
+      <div class="timeline-year">1992</div>
+      <div class="timeline-text">
+        <strong>Brown &amp; Puckette</strong> (JASA 92(5)) make the CQT fast: precompute
+        each bin's analysis filter as a sparse spectral kernel, then evaluate the CQT
+        as one FFT plus one sparse matrix multiply. A thousand-fold speedup; practical
+        real-time CQT becomes possible.
+      </div>
+    </div>
+    <div class="timeline-item cqt">
+      <div class="timeline-year">1999</div>
+      <div class="timeline-text">
+        <strong>Takuya Fujishima</strong> (ICMC) defines the <em>Pitch Class Profile</em>
+        — fold the CQT over octaves into a 12-bin chromagram, correlate against chord
+        templates, recognise chords. Every chord-recognition system descends from this
+        paper.
+      </div>
+    </div>
+    <div class="timeline-item cqt">
+      <div class="timeline-year">2010–2014</div>
+      <div class="timeline-text">
+        <strong>Schörkhuber, Klapuri, Holighaus &amp; Dörfler</strong> publish the
+        recursive efficient CQT (2010) and the invertible CQT via nonstationary Gabor
+        frames (2014). The CQT becomes a production-quality, round-trip-capable tool
+        for pitch-shifting, denoising, and musical editing.
+      </div>
+    </div>
+  </div>
+
+  <h3>The CWT / CQT overlap</h3>
+  <p>
+    The CWT and the CQT are close cousins. Both use analysis windows whose length
+    scales as $1/f$, giving constant-$Q$ behaviour. The differences are mostly
+    cosmetic: the CWT is specified by a single mother wavelet that is dilated; the
+    CQT is specified per-bin with a centre frequency and a window. For the Morlet
+    wavelet the two transforms give near-identical pictures. The CQT's advantage is
+    directness (it is a filter bank with explicit musical-bin structure); the CWT's
+    advantage is the mathematical depth (it sits inside an entire theory of frame
+    expansions).
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 5 · CODECS                                                  -->
+<!-- ============================================================ -->
+<section id="ch5">
+  <h2><span class="num">5</span>The Codec Era — MDCT Eats the World</h2>
+  <p class="lead">
+    While academic DSP was inventing wavelets and the CQT, a quieter revolution was
+    taking place in the standards committees. A real-valued, critically-sampled
+    variant of the STFT called the <strong>Modified Discrete Cosine Transform</strong>
+    would end up inside every MP3, AAC, Opus, Ogg Vorbis, and Dolby AC-3 file ever
+    created — every streaming service on earth runs on it.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item codec">
+      <div class="timeline-year">1986</div>
+      <div class="timeline-text">
+        <strong>Princen &amp; Bradley</strong> publish the Time-Domain Aliasing
+        Cancellation (TDAC) framework (IEEE ASSP-34). Analysis and synthesis windows
+        can be chosen so that the aliasing introduced by critical downsampling cancels
+        on reconstruction — exactly.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">1987</div>
+      <div class="timeline-text">
+        <strong>Princen, Johnson &amp; Bradley</strong> (Proc. ICASSP 1987) specify the
+        Modified Discrete Cosine Transform — a lapped, 50%-overlap, critically-sampled
+        real-valued transform with perfect reconstruction. The output rate is exactly
+        the input rate; there is no redundancy; and with appropriate window choice
+        (sine or Kaiser-Bessel Derived) adjacent blocks cancel each other's aliasing.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">1993</div>
+      <div class="timeline-text">
+        <strong>MPEG-1 Layer III (MP3)</strong> standardises. It uses a hybrid
+        polyphase filter bank + MDCT structure derived from Princen &amp; Johnson's
+        work. For the first time, perceptually-adequate audio fits through a
+        128 kbps dial-up modem.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">1997</div>
+      <div class="timeline-text">
+        <strong>AAC</strong> (MPEG-2 Advanced Audio Coding) drops the hybrid structure
+        and uses a pure MDCT with 128-point short blocks and 1024-point long blocks.
+        Every iPod, every iTunes stream, every podcast for two decades runs on this.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">2002 · 2012</div>
+      <div class="timeline-text">
+        <strong>Ogg Vorbis</strong> (2002) and <strong>Opus</strong> (2012, IETF
+        RFC 6716) both use MDCT as their frequency-domain core. Opus adapts block size
+        dynamically (2.5 ms to 20 ms) and is the codec behind every WebRTC voice call,
+        Discord conversation, and YouTube video.
+      </div>
+    </div>
+  </div>
+
+  <h3>Why MDCT and not STFT?</h3>
+  <p>
+    For compression, the STFT is wasteful: each frame's complex output is twice the
+    input data (magnitude + phase). MDCT is real-valued and critically sampled — one
+    real coefficient per input sample. Perfect reconstruction is guaranteed by the
+    TDAC condition, without the oversampling of the STFT. These three properties —
+    real-valued, critically-sampled, and lapped-with-perfect-reconstruction — are
+    exactly what a bit-rate-constrained codec needs.
+  </p>
+
+  <div class="note">
+    The MDCT is in a strong sense the STFT's ghost: every time you compress audio for
+    transmission or storage, the machinery runs a lapped cosine transform that traces
+    directly back to Princen and Bradley's 1986 TDAC paper.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 6 · MFCC                                                    -->
+<!-- ============================================================ -->
+<section id="ch6">
+  <h2><span class="num">6</span>MFCC and the Speech Recognition Era</h2>
+  <p class="lead">
+    For 30 years between 1985 and 2015, every speech recognition system on earth took
+    a signal, computed its mel-frequency cepstral coefficients, and fed them to a
+    hidden Markov model. The MFCC was not a pure mathematical idea like the wavelet
+    or the CQT; it was a practical compound of five steps that happened to match
+    human perception well enough for discrimination tasks.
+  </p>
+
+  <div class="timeline">
+    <div class="timeline-item codec">
+      <div class="timeline-year">1963</div>
+      <div class="timeline-text">
+        <strong>Bogert, Healy &amp; Tukey</strong> introduce the <em>cepstrum</em> —
+        the Fourier transform of the log-magnitude spectrum. The name is an anagram
+        of "spectrum"; the idea is to turn multiplication in the frequency domain
+        (source × filter) into addition that can be separated by linear operations.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">1980</div>
+      <div class="timeline-text">
+        <strong>Davis &amp; Mermelstein</strong> publish
+        <em>Comparison of Parametric Representations for Monosyllabic Word Recognition
+        in Continuously Spoken Sentences</em> (IEEE ASSP-28, Aug 1980). They invent
+        what we now call the MFCC — STFT, mel filterbank, log, DCT — and show it
+        outperforms every alternative for speech recognition. This single paper
+        defines a feature that will dominate the field for a generation.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">1989</div>
+      <div class="timeline-text">
+        <strong>Rabiner's HMM tutorial</strong> (Proc. IEEE 77(2)) and the subsequent
+        Rabiner &amp; Juang textbook (1993) standardise the MFCC+HMM-GMM pipeline.
+        This remains the default ASR architecture through the 1990s and 2000s.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">2012</div>
+      <div class="timeline-text">
+        <strong>Hinton, Deng et al.</strong> publish the first convincing deep-neural-network
+        ASR results (IEEE Signal Processing Magazine 29(6)). MFCC still feeds the model,
+        but as the neural network gets deeper the DCT step turns out to be throwing
+        away information the network wants. Within a few years everyone switches to
+        <em>log-mel spectrograms</em> — MFCC without the DCT.
+      </div>
+    </div>
+    <div class="timeline-item codec">
+      <div class="timeline-year">2016–present</div>
+      <div class="timeline-text">
+        Learnable frontends (SincNet, LEAF, wav2vec's convolutional stack) start to
+        replace even the mel spectrogram. MFCCs persist in embedded systems,
+        energy-constrained ASR, and forensic speaker identification — anywhere the
+        full deep-learning frontend is not affordable.
+      </div>
+    </div>
+  </div>
+
+  <h3>Why MFCC worked so well for so long</h3>
+  <p>
+    MFCC's success was not an accident of branding. Each of its five steps addresses
+    a specific problem: the STFT localises in time, the mel filterbank matches
+    perception, the log compresses dynamic range (so multiplicative source-filter
+    contributions add), the DCT decorrelates so a diagonal Gaussian can be used in the
+    HMM state, and the resulting 13–39 coefficients are small enough to train
+    statistical models on the datasets of the era. Every one of those concerns has
+    since been solved differently (by learned representations, batch normalisation,
+    non-diagonal covariance models, and massive datasets), and each obsolescence
+    ate one more slice of MFCC's territory.
+  </p>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 7 · MODERN                                                  -->
+<!-- ============================================================ -->
+<section id="ch7">
+  <h2><span class="num">7</span>The Modern Landscape — Neural Frontends and Learned Features</h2>
+  <p class="lead">
+    By 2015 the field had acquired a stable zoo of transforms, each with well-understood
+    strengths. Then deep learning arrived and did two simultaneously contradictory
+    things: it declared all of them obsolete in favour of learned features, and it
+    quietly kept every single one of them as its input.
+  </p>
+
+  <h3>The log-mel spectrogram as universal frontend</h3>
+  <p>
+    Between 2012 and roughly 2020, every production speech and music model took
+    log-mel spectrograms as input. Whisper, VALL-E, AudioLM, MusicGen, MuseNet — all
+    of them start with an STFT, a mel filterbank, and a logarithm. The mel scale
+    survived because it matched perception; the STFT survived because it was fast
+    and well-understood; the log survived because it compressed dynamic range.
+    The DCT of classical MFCC was dropped as informationally wasteful.
+  </p>
+
+  <h3>CQT for music-centric deep learning</h3>
+  <p>
+    For tasks where musical pitch structure dominates — key detection, chord
+    recognition, pitch estimation, multi-pitch transcription, cover-song identification
+    — CQT spectrograms give deep networks a translation-invariance they cannot easily
+    learn from mel-STFTs. librosa's <code>librosa.cqt</code>, NSGT implementations,
+    and PyTorch's nnAudio all put CQT inside neural pipelines. Models like CREPE
+    (monophonic pitch), Basic Pitch (multi-pitch), HarmoF0, MT3, and most modern
+    MIR systems feed on CQT or hybrid CQT/mel features.
+  </p>
+
+  <h3>Wavelets and scattering transforms</h3>
+  <p>
+    Pure-wavelet frontends have a quieter but persistent niche in audio. Mallat's
+    <em>scattering transform</em> (2012) is a hand-designed deep network built from
+    wavelet moduli; it produces translation-invariant, stable features without
+    training. Wavelet-based methods are dominant in biomedical signal processing and
+    gravitational-wave astronomy, and appear inside some music-tag models.
+  </p>
+
+  <h3>Learnable frontends — the next layer down</h3>
+  <p>
+    SincNet (2018), LEAF (2021), and related learnable-filterbank architectures
+    bootstrap from a parameterised STFT and let gradient descent adjust the filters.
+    They typically arrive, by training, at something that resembles a warped mel
+    scale — perception-aligned, roughly constant-Q above 500 Hz, roughly linear
+    below. Deep learning has effectively <em>rediscovered</em> the mel scale by
+    gradient descent, in the same way Gabor arrived at Gaussian atoms by information
+    theory.
+  </p>
+  <blockquote>
+    "The mel scale was not a hypothesis to be falsified; it was a data-driven
+    discovery of 1937 that keeps showing up in the weights of end-to-end systems
+    trained from scratch on enough audio."
+    <cite>— paraphrased from Zeghidour et al., <em>LEAF</em>, ICLR 2021</cite>
+  </blockquote>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 8 · COMPARED                                                -->
+<!-- ============================================================ -->
+<section id="ch8">
+  <h2><span class="num">8</span>Same Signal, Every Lens</h2>
+  <p class="lead">
+    The cleanest way to understand the family is to analyse one piece of audio with
+    every transform at once. The same bass line + sustained chord + percussive
+    ticks, seen through STFT, CWT, and CQT, reveals each transform's native
+    strength and native weakness.
+  </p>
+
+  <div class="viz">
+    <canvas id="compareAll" height="520" style="height:520px"></canvas>
+    <div class="controls">
+      <label>Signal
+        <select id="caSig">
+          <option value="mixed" selected>Bass + chord + ticks</option>
+          <option value="chromatic">Chromatic scale</option>
+          <option value="piano">Single piano note</option>
+        </select>
+      </label>
+      <button id="caPlay">♪ Listen</button>
+    </div>
+    <div class="viz-caption">Top: STFT (linear frequency) · Middle: CWT scalogram (log scale / Morlet) · Bottom: CQT (log frequency, 12 bins/octave). Same signal in each pane.</div>
+  </div>
+
+  <h3>Comparison — at a glance</h3>
+  <div class="comparison-table">
+    <table>
+      <thead>
+        <tr><th></th><th>STFT</th><th>CWT</th><th>CQT</th><th>MDCT</th><th>MFCC</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frequency axis</strong></td>
+          <td>Linear</td>
+          <td>Log (dyadic)</td>
+          <td>Log (semitone)</td>
+          <td>Linear</td>
+          <td>Mel</td>
+        </tr>
+        <tr>
+          <td><strong>Time resolution</strong></td>
+          <td>Uniform</td>
+          <td>Frequency-dependent</td>
+          <td>Frequency-dependent</td>
+          <td>Uniform (blocky)</td>
+          <td>Uniform</td>
+        </tr>
+        <tr>
+          <td><strong>Invertible?</strong></td>
+          <td class="good">Yes (COLA)</td>
+          <td class="good">Yes (admissible ψ)</td>
+          <td class="good">Yes (NSG frames)</td>
+          <td class="good">Yes (TDAC)</td>
+          <td class="bad">No (lossy)</td>
+        </tr>
+        <tr>
+          <td><strong>Redundancy</strong></td>
+          <td>~2× oversampled</td>
+          <td>Highly redundant</td>
+          <td>~4–10× redundant</td>
+          <td class="good">Critically sampled</td>
+          <td>Heavily reduced</td>
+        </tr>
+        <tr>
+          <td><strong>Bass resolution</strong></td>
+          <td class="bad">Poor</td>
+          <td class="good">Excellent</td>
+          <td class="good">Excellent</td>
+          <td class="bad">Poor</td>
+          <td class="mid">OK (mel)</td>
+        </tr>
+        <tr>
+          <td><strong>Transient localisation</strong></td>
+          <td class="mid">Window-dependent</td>
+          <td class="good">Excellent</td>
+          <td class="mid">OK-good</td>
+          <td class="good">Good (short blocks)</td>
+          <td class="mid">Uniform</td>
+        </tr>
+        <tr>
+          <td><strong>Compute cost</strong></td>
+          <td class="good">$O(N\log N)$</td>
+          <td class="bad">$O(N^2)$ naïve</td>
+          <td class="mid">$O(N\log N)$ w/ sparse kernels</td>
+          <td class="good">$O(N\log N)$</td>
+          <td class="good">$O(N\log N)$</td>
+        </tr>
+        <tr>
+          <td><strong>Typical home</strong></td>
+          <td>Every DAW; ML input</td>
+          <td>Biomedical; research</td>
+          <td>MIR; chord/key; transcription</td>
+          <td>Every audio codec</td>
+          <td>Legacy ASR; embedded</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Family resemblances</h3>
+  <div class="grid-3">
+    <div class="card stft">
+      <h4><span class="flag flag-stft">STFT</span>The default view</h4>
+      <p>Uniform, isotropic, fast. The STFT is what you default to when you have no
+      prior knowledge of the signal. It is the unique transform where every time and
+      every frequency is treated identically.</p>
+    </div>
+    <div class="card wavelet">
+      <h4><span class="flag flag-wavelet">CWT</span>The adaptive view</h4>
+      <p>Automatic time–frequency trade-off — long windows at the bottom, short
+      windows at the top. Best for signals that contain both sustained low tones and
+      fast high-frequency events in the same piece.</p>
+    </div>
+    <div class="card cqt">
+      <h4><span class="flag flag-cqt">CQT</span>The musical view</h4>
+      <p>One bin per semitone, chromagrams fall out of folding. The transform of choice
+      whenever the task involves musical pitch, chord structure, or tonal content of
+      Western music.</p>
+    </div>
+    <div class="card codec">
+      <h4><span class="flag flag-mdct">MDCT</span>The compressed view</h4>
+      <p>Real-valued, critically sampled, perfect reconstruction. Not useful for
+      visualisation but the unique choice for lossy compression where every bit
+      counts — hence its presence inside every audio codec.</p>
+    </div>
+    <div class="card">
+      <h4><span class="flag flag-mfcc">MFCC</span>The compact feature</h4>
+      <p>A short vector per frame, designed to feed statistical pattern matchers.
+      Still the right choice when you need 13 numbers per 10 ms for a task like
+      keyword spotting on a microcontroller.</p>
+    </div>
+    <div class="card">
+      <h4>Log-mel (modern default)</h4>
+      <p>MFCC minus the DCT. The de-facto input to every production speech and
+      music neural network since 2015. Not novel; not elegant; just what keeps
+      winning benchmarks.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 9 · DECISION                                                -->
+<!-- ============================================================ -->
+<section id="ch9">
+  <h2><span class="num">9</span>Which One Should I Use?</h2>
+  <p class="lead">
+    A practical decision tree. The goal of the question decides the tool; nothing
+    else does. The same signal may get an STFT view for transient detection, a CQT
+    view for chord recognition, and an MDCT encoding all in one pipeline.
+  </p>
+
+  <div class="decision-tree">
+    <div class="dt-node">
+      <div class="dt-q">Do you need to <strong>transmit or store</strong> audio with a bit-rate budget?</div>
+      <div class="dt-a"><span class="flag flag-mdct">MDCT</span>Any sane codec is MDCT-based. MP3, AAC, Opus. You do not build your own.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Do you need to <strong>visualise or edit</strong> audio in a DAW?</div>
+      <div class="dt-a"><span class="flag flag-stft">STFT</span>with a 2048-point Hann window and 75% overlap. Ubiquitous; every spectrogram plug-in does this.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Are you doing <strong>chord recognition, key detection, or pitch estimation</strong>?</div>
+      <div class="dt-a"><span class="flag flag-cqt">CQT</span>12 or 24 bins per octave. Chromagrams, PCPs, and the entire MIR toolkit expect this input.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Do you have <strong>brief transients sitting on low-frequency drones</strong>? Seismic traces, bowed-string bass, birdsong over rumble?</div>
+      <div class="dt-a"><span class="flag flag-wavelet">CWT</span>Morlet wavelet. The adaptive resolution is exactly what you want.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Do you need <strong>denoising of musical or biomedical signals</strong>?</div>
+      <div class="dt-a"><span class="flag flag-wavelet">DWT</span>Orthonormal wavelet (Daubechies/Symlet) + soft-thresholding.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Do you need to <strong>time-stretch or pitch-shift</strong>?</div>
+      <div class="dt-a"><span class="flag flag-stft">STFT</span>phase-vocoder with Laroche–Dolson phase-locking. Or
+      <span class="flag flag-wavelet">CWT</span>for very high quality at extreme stretch factors.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Are you feeding audio to a <strong>speech recogniser or music neural network</strong>?</div>
+      <div class="dt-a"><strong>Log-mel spectrogram</strong> (STFT + mel filterbank + log). Industry default since ~2015. Or
+      <span class="flag flag-cqt">CQT</span>for music-pitch-aware tasks.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Are you doing <strong>keyword spotting on a microcontroller</strong> with 256 KB of RAM?</div>
+      <div class="dt-a"><span class="flag flag-mfcc">MFCC</span>The compact feature still wins when you cannot afford a 10-million-parameter model.</div>
+    </div>
+    <div class="dt-node">
+      <div class="dt-q">Are you <strong>teaching a DSP course</strong>?</div>
+      <div class="dt-a"><span class="flag flag-stft">STFT</span>first, always. Everything else is a modification of the STFT's choices.</div>
+    </div>
+  </div>
+
+  <div class="note">
+    A piece of industrial advice: never commit to a single transform early in a
+    project. Almost every serious audio system uses <em>two or three</em> — an STFT
+    for general analysis, a CQT for the music-theoretic layer, and an MDCT codec to
+    shuttle data around. They do not compete; they cover different slices of the
+    same problem.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CH 10 · TODAY                                                  -->
+<!-- ============================================================ -->
+<section id="ch10">
+  <h2><span class="num">10</span>Today — Preferences, Stacks, and the Road Ahead</h2>
+  <p class="lead">
+    Thirty years after the major foundations were laid, the professional stacks are
+    remarkably stable. Preferences have shifted, but almost nothing has been replaced.
+    Each transform simply found its own niche.
+  </p>
+
+  <h3>Where each transform lives now, in practice</h3>
+  <div class="grid-2">
+    <div>
+      <h3 style="color:var(--accent2);margin-top:0">Industry</h3>
+      <ul style="padding-left:1.2em;color:var(--fg-dim);font-size:.92rem">
+        <li><strong>Streaming</strong> — MDCT (in every codec)</li>
+        <li><strong>DAWs</strong> — STFT (spectrograms, EQ, phase vocoder)</li>
+        <li><strong>Pitch correction</strong> — STFT phase vocoder</li>
+        <li><strong>Forensic / speaker ID</strong> — MFCC + GMM (legacy) + x-vectors (modern)</li>
+        <li><strong>Tuners</strong> — short-time autocorrelation or small CQT</li>
+        <li><strong>Noise reduction (speech)</strong> — STFT + spectral subtraction / Wiener / neural</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--accent3);margin-top:0">Research</h3>
+      <ul style="padding-left:1.2em;color:var(--fg-dim);font-size:.92rem">
+        <li><strong>ASR</strong> — log-mel + transformer (industry); learned frontends (research edge)</li>
+        <li><strong>Music generation (MusicGen, MusicLM)</strong> — EnCodec + transformer (no STFT visible)</li>
+        <li><strong>Music info retrieval</strong> — CQT + deep learning</li>
+        <li><strong>Transcription (Basic Pitch, MT3)</strong> — CQT spectrograms</li>
+        <li><strong>Biomedical (EEG/ECG)</strong> — CWT + scattering</li>
+        <li><strong>Seismic / gravitational waves</strong> — CWT (LIGO's Coherent WaveBurst)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>The trends of the last decade</h3>
+  <ol style="padding-left:1.5em;color:var(--fg-dim);font-size:.95rem">
+    <li style="margin-bottom:.8em"><strong>MFCC → log-mel.</strong> Gave up the DCT step when neural networks no
+      longer needed decorrelated features. Still MFCC on resource-constrained devices.</li>
+    <li style="margin-bottom:.8em"><strong>STFT → learned frontend.</strong> Slow but steady: SincNet, LEAF, and
+      wav2vec's convolutional stack replace the STFT+mel pipeline for some tasks.
+      The learned filters still end up looking a lot like a mel-STFT.</li>
+    <li style="margin-bottom:.8em"><strong>CWT → scattering + CQT.</strong> The CWT itself has ceded the ASR seat
+      to log-mel; it remains dominant in biomedical and seismic work, and
+      Mallat's scattering transform has carved out a niche as an interpretable
+      hand-designed deep network.</li>
+    <li><strong>MDCT is locked in.</strong> Every codec committee that has tried to
+      move past MDCT (e.g., toward learned neural codecs) has ended up keeping an
+      MDCT-like layer somewhere in the stack. The lapped-cosine structure is hard
+      to beat for low-bitrate fidelity.</li>
+  </ol>
+
+  <h3>Five questions the next decade will answer</h3>
+  <ol style="padding-left:1.5em;color:var(--fg-dim);font-size:.95rem">
+    <li style="margin-bottom:.6em">Will neural codecs (EnCodec, SoundStream, DAC) fully displace MDCT for everyday streaming?</li>
+    <li style="margin-bottom:.6em">Will learned frontends consistently beat log-mel, or are we near a ceiling?</li>
+    <li style="margin-bottom:.6em">Will the CQT's role in music-ML widen as symbolic + audio models converge?</li>
+    <li style="margin-bottom:.6em">Can any transform genuinely replace the phase vocoder for time-stretch, or do we end up with neural vocoders everywhere?</li>
+    <li>How many of these "neural" solutions will quietly keep an STFT or CQT somewhere in their first layer?</li>
+  </ol>
+
+  <div class="related-box">
+    <h3>Dive deeper — the companion guides</h3>
+    <ul>
+      <li><a href="https://github.com/BrendanJamesLynskey/STFT_for_Sound" target="_blank">STFT for Sound</a> — Gabor, Allen &amp; Rabiner, Portnoff, the phase vocoder, Griffin–Lim, mel-spectrograms.</li>
+      <li><a href="https://github.com/BrendanJamesLynskey/Wavelets_for_Sound" target="_blank">Wavelets for Sound</a> — Kronland-Martinet, Grossmann &amp; Morlet — the CWT, the Morlet wavelet, scalograms, transient detection, sound transformations, denoising, legacy.</li>
+      <li><a href="https://github.com/BrendanJamesLynskey/Constant_Q_Transform_for_Sound" target="_blank">Constant-Q Transform for Sound</a> — Judith Brown, Brown &amp; Puckette, Schörkhuber &amp; Klapuri — log-frequency analysis, chromagrams, chord recognition, onsets, invertible CQT.</li>
+      <li><a href="https://github.com/BrendanJamesLynskey/MDCT_for_Sound" target="_blank">MDCT for Sound</a> — Princen &amp; Bradley, TDAC, perfect-reconstruction lapped cosines, MP3/AAC/Opus codec cores.</li>
+      <li><a href="https://github.com/BrendanJamesLynskey/MFCC_for_Sound" target="_blank">MFCC for Sound</a> — Bogert–Healy–Tukey cepstrum, Davis &amp; Mermelstein's 1980 features, the ASR era, the log-mel successor.</li>
+    </ul>
+  </div>
+
+  <div class="references">
+    <h3>Key References (shared across the family)</h3>
+    <ol>
+      <li>Fourier, J. B. J. (1822). <em>Théorie analytique de la chaleur.</em> Firmin Didot, Père et Fils, Paris.</li>
+      <li>Gabor, D. (1946). <em>Theory of Communication.</em> J. Inst. Electrical Engineers, 93(3), 429–457.</li>
+      <li>Cooley, J. W. &amp; Tukey, J. W. (1965). <em>An Algorithm for the Machine Calculation of Complex Fourier Series.</em> Math. Comp., 19(90), 297–301.</li>
+      <li>Flanagan, J. L. &amp; Golden, R. M. (1966). <em>Phase Vocoder.</em> Bell System Technical Journal, 45(9), 1493–1509.</li>
+      <li>Bogert, B. P., Healy, M. J. R. &amp; Tukey, J. W. (1963). <em>The Quefrency Alanysis of Time Series for Echoes.</em> Proc. Symp. Time Series Analysis (Brown U.), 209–243.</li>
+      <li>Portnoff, M. R. (1980). <em>Time-Frequency Representation of Digital Signals and Systems Based on Short-Time Fourier Analysis.</em> IEEE Trans. ASSP, 28(1), 55–69.</li>
+      <li>Allen, J. B. &amp; Rabiner, L. R. (1977). <em>A Unified Approach to Short-Time Fourier Analysis and Synthesis.</em> Proc. IEEE, 65(11), 1558–1564.</li>
+      <li>Harris, F. J. (1978). <em>On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform.</em> Proc. IEEE, 66(1), 51–83.</li>
+      <li>Davis, S. B. &amp; Mermelstein, P. (1980). <em>Comparison of Parametric Representations for Monosyllabic Word Recognition.</em> IEEE Trans. ASSP, 28(4), 357–366.</li>
+      <li>Grossmann, A. &amp; Morlet, J. (1984). <em>Decomposition of Hardy Functions into Square Integrable Wavelets of Constant Shape.</em> SIAM J. Math. Anal., 15, 723–736.</li>
+      <li>Princen, J. &amp; Bradley, A. (1986). <em>Analysis/Synthesis Filter Bank Design Based on Time Domain Aliasing Cancellation.</em> IEEE Trans. ASSP, 34(5), 1153–1161.</li>
+      <li>Kronland-Martinet, R. (1988). <em>The Use of the Wavelet Transform for the Analysis, Synthesis and Processing of Speech and Music Sounds.</em> Computer Music Journal, 12(4), 11–20.</li>
+      <li>Daubechies, I. (1988). <em>Orthonormal Bases of Compactly Supported Wavelets.</em> Comm. Pure Appl. Math., 41(7), 909–996.</li>
+      <li>Mallat, S. (1989). <em>A Theory for Multiresolution Signal Decomposition.</em> IEEE Trans. PAMI, 11(7), 674–693.</li>
+      <li>Rabiner, L. R. (1989). <em>A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.</em> Proc. IEEE, 77(2), 257–286.</li>
+      <li>Brown, J. C. (1991). <em>Calculation of a Constant Q Spectral Transform.</em> JASA, 89(1), 425–434.</li>
+      <li>Brown, J. C. &amp; Puckette, M. S. (1992). <em>An Efficient Algorithm for the Calculation of a Constant Q Transform.</em> JASA, 92(5), 2698–2701.</li>
+      <li>Donoho, D. L. &amp; Johnstone, I. M. (1994). <em>Ideal Spatial Adaptation by Wavelet Shrinkage.</em> Biometrika, 81(3), 425–455.</li>
+      <li>Fujishima, T. (1999). <em>Realtime Chord Recognition of Musical Sound: A System Using Common Lisp Music.</em> Proc. ICMC, 464–467.</li>
+      <li>Laroche, J. &amp; Dolson, M. (1999). <em>Improved Phase Vocoder Time-Scale Modification of Audio.</em> IEEE Trans. SAP, 7(3), 323–332.</li>
+      <li>Mallat, S. (2012). <em>Group Invariant Scattering.</em> Comm. Pure Appl. Math., 65(10), 1331–1398.</li>
+      <li>Hinton, G. et al. (2012). <em>Deep Neural Networks for Acoustic Modeling in Speech Recognition.</em> IEEE Signal Processing Magazine, 29(6), 82–97.</li>
+      <li>Schörkhuber, C., Klapuri, A., Holighaus, N. &amp; Dörfler, M. (2014). <em>A Matlab Toolbox for Efficient Perfect Reconstruction Time-Frequency Transforms with Log-Frequency Resolution.</em> AES 53rd Intl. Conf.</li>
+      <li>Zeghidour, N. et al. (2021). <em>LEAF: A Learnable Frontend for Audio Classification.</em> Proc. ICLR.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>
+    An interactive guide by
+    <a href="https://github.com/BrendanJamesLynskey/DSP_and_Music" target="_blank">BrendanJamesLynskey</a>.
+    <br>Zero dependencies — vanilla HTML, Canvas &amp; Web Audio API.
+    <br>MIT License.
+  </p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+// ── Utilities ──────────────────────────────────────────────────
+const DPR = window.devicePixelRatio || 1;
+function setupCanvas(canvas, w, h){
+  canvas.width = Math.round(w*DPR);
+  canvas.height = Math.round(h*DPR);
+  canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(DPR, DPR);
+  return ctx;
+}
+function fitWidth(canvas){
+  const r = canvas.parentElement.getBoundingClientRect();
+  return Math.max(320, Math.floor(r.width));
+}
+
+// Radix-2 FFT
+function fft(reArr, imArr, inverse){
+  const n = reArr.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1; for(;j&bit;bit>>=1) j^=bit; j^=bit; if(i<j){let t=reArr[i];reArr[i]=reArr[j];reArr[j]=t; t=imArr[i];imArr[i]=imArr[j];imArr[j]=t;}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=(inverse?2:-2)*Math.PI/len;
+    const wRe=Math.cos(ang), wIm=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cR=1, cI=0;
+      for(let k=0;k<len/2;k++){
+        const uR=reArr[i+k], uI=imArr[i+k];
+        const vR=reArr[i+k+len/2]*cR - imArr[i+k+len/2]*cI;
+        const vI=reArr[i+k+len/2]*cI + imArr[i+k+len/2]*cR;
+        reArr[i+k]=uR+vR; imArr[i+k]=uI+vI;
+        reArr[i+k+len/2]=uR-vR; imArr[i+k+len/2]=uI-vI;
+        const nR=cR*wRe-cI*wIm; cI=cR*wIm+cI*wRe; cR=nR;
+      }
+    }
+  }
+  if(inverse) for(let i=0;i<n;i++){reArr[i]/=n; imArr[i]/=n;}
+}
+
+function winHann(L){const w=new Float32Array(L); for(let n=0;n<L;n++) w[n]=0.5-0.5*Math.cos(2*Math.PI*n/(L-1)); return w;}
+function winHamming(L){const w=new Float32Array(L); for(let n=0;n<L;n++) w[n]=0.54-0.46*Math.cos(2*Math.PI*n/(L-1)); return w;}
+
+// Audio
+let audioCtx = null;
+function getAudioCtx(){if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); return audioCtx;}
+function playBuffer(samples, sr){
+  const ctx=getAudioCtx(); if(ctx.state==='suspended') ctx.resume();
+  const buf=ctx.createBuffer(1,samples.length,sr);
+  buf.getChannelData(0).set(samples);
+  const src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); src.start();
+  return src;
+}
+
+function viridisLike(v){
+  v = Math.max(0, Math.min(1, v));
+  const s = [[0.00,[68,1,84]],[0.15,[72,35,116]],[0.30,[64,67,135]],[0.45,[52,94,141]],[0.60,[41,121,142]],[0.70,[34,167,132]],[0.80,[94,201,97]],[0.90,[181,222,43]],[1.00,[253,231,37]]];
+  for(let i=1;i<s.length;i++) if(v<=s[i][0]){const t=(v-s[i-1][0])/(s[i][0]-s[i-1][0]); const a=s[i-1][1], b=s[i][1]; return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])];}
+  return s[s.length-1][1];
+}
+
+// Signal library
+function synthPianoNote(f0, dur, sr){
+  const N=Math.floor(dur*sr); const out=new Float32Array(N);
+  const B=0.0004;
+  for(let h=1;h<=12;h++){
+    const fh=f0*h*Math.sqrt(1+B*h*h);
+    if(fh>sr/2) break;
+    const amp=Math.pow(h,-1.15)*(h<=3?1:0.75);
+    const decay=1.6+h*0.75;
+    for(let n=0;n<N;n++){const t=n/sr; const env=Math.exp(-decay*t)*(1-Math.exp(-t*180)); out[n]+=0.05*amp*env*Math.sin(2*Math.PI*fh*t);}
+  }
+  for(let n=0;n<Math.min(N,Math.floor(0.01*sr));n++){const t=n/sr; out[n]+=0.07*(Math.random()-0.5)*Math.exp(-t*280);}
+  return out;
+}
+function sigChromaticScale(noteDur, startHz, nNotes, sr){
+  const per=Math.floor(noteDur*sr); const out=new Float32Array(per*nNotes);
+  for(let i=0;i<nNotes;i++){const f=startHz*Math.pow(2,i/12); const n=synthPianoNote(f,noteDur,sr); for(let k=0;k<per;k++) out[i*per+k]=n[k];}
+  return out;
+}
+function sigMixedMusic(dur, sr){
+  // A piece that has low bass + chords + mid voice + high percussive ticks —
+  // a signal that challenges each transform differently.
+  const N=Math.floor(dur*sr); const out=new Float32Array(N);
+  // Bass line (low frequency, slow)
+  const bassNotes=[55,65.41,73.42,55];
+  const bper=Math.floor(N/bassNotes.length);
+  for(let i=0;i<bassNotes.length;i++){
+    const i0=i*bper;
+    for(let h=1;h<=5;h++){
+      for(let n=0;n<bper && i0+n<N;n++){const t=n/sr; const env=Math.min(1,t*8)*Math.exp(-0.8*t); out[i0+n]+=0.17/(h*h)*env*Math.sin(2*Math.PI*bassNotes[i]*h*t);}
+    }
+  }
+  // Mid chord  (steady sustain)
+  const chordNotes=[261.63, 329.63, 392.00];
+  for(const f of chordNotes){
+    for(let h=1;h<=4;h++){
+      for(let n=0;n<N;n++){const t=n/sr; const env=0.6*Math.min(1,t*3)*Math.exp(-0.4*t); out[n]+=0.04/(h*h)*env*Math.sin(2*Math.PI*f*h*t);}
+    }
+  }
+  // High percussive ticks
+  for(let tick=0;tick<8;tick++){
+    const t0=Math.floor((0.15+tick*0.5)*sr);
+    for(let n=0;n<Math.min(800,N-t0);n++){
+      const t=n/sr;
+      if(t0+n>=N) break;
+      out[t0+n]+=0.35*Math.exp(-22*t)*(Math.random()-0.5);
+    }
+  }
+  return out;
+}
+
+// STFT & CQT cores
+function stftSpectrogram(sig, L, hop, Nfft){
+  const w=winHann(L);
+  const frames=Math.max(1, Math.floor((sig.length-L)/hop)+1);
+  const mag=new Float32Array(frames*Nfft/2);
+  const re=new Float32Array(Nfft), im=new Float32Array(Nfft);
+  for(let m=0;m<frames;m++){
+    re.fill(0); im.fill(0);
+    for(let n=0;n<L;n++) re[n]=sig[m*hop+n]*w[n];
+    fft(re,im,false);
+    for(let k=0;k<Nfft/2;k++) mag[m*Nfft/2+k]=Math.hypot(re[k],im[k]);
+  }
+  return {mag, frames, bins:Nfft/2};
+}
+function cqtParams(fMin, fMax, binsPerOct){
+  const Q=1/(Math.pow(2,1/binsPerOct)-1);
+  const K=Math.ceil(binsPerOct*Math.log2(fMax/fMin));
+  const fK=new Float32Array(K);
+  for(let k=0;k<K;k++) fK[k]=fMin*Math.pow(2,k/binsPerOct);
+  return {fMin, fMax, b:binsPerOct, Q, K, fK};
+}
+function cqtSpectrogram(sig, sr, params, hop){
+  const {K, fK, Q}=params;
+  const frames=Math.max(1, Math.floor(sig.length/hop));
+  const mag=new Float32Array(frames*K);
+  for(let m=0;m<frames;m++){
+    const c=m*hop;
+    for(let k=0;k<K;k++){
+      const f=fK[k];
+      const Nk=Math.min(sig.length, Math.ceil(Q*sr/f));
+      const w=winHamming(Nk);
+      const start=Math.max(0, Math.min(sig.length-Nk, Math.floor(c - Nk/2)));
+      let rr=0, ii=0;
+      for(let n=0;n<Nk;n++){
+        const th=-2*Math.PI*Q*n/Nk;
+        const x=sig[start+n]*w[n];
+        rr+=x*Math.cos(th); ii+=x*Math.sin(th);
+      }
+      mag[m*K+k]=Math.hypot(rr,ii)/Nk;
+    }
+  }
+  return {mag, frames, K};
+}
+
+// Morlet scalogram (constant-Q wavelet analogue)
+function scalogramMorlet(sig, sr, nScales, fMin, fMax, hop){
+  const frames=Math.max(1, Math.floor(sig.length/hop));
+  const scales=new Float32Array(nScales);
+  const omega0=6; // Morlet centre freq
+  for(let i=0;i<nScales;i++){
+    const f=fMin*Math.pow(fMax/fMin, i/(nScales-1));
+    scales[i]=omega0*sr/(2*Math.PI*f);
+  }
+  const mag=new Float32Array(frames*nScales);
+  for(let s=0;s<nScales;s++){
+    const a=scales[s];
+    const Lm=Math.min(sig.length, Math.ceil(6*a));
+    for(let m=0;m<frames;m++){
+      const c=m*hop;
+      let rr=0, ii=0;
+      for(let n=-Math.floor(Lm/2); n<Math.ceil(Lm/2); n++){
+        const idx=c+n;
+        if(idx<0||idx>=sig.length) continue;
+        const t=n/a;
+        const env=Math.exp(-0.5*t*t);
+        rr += sig[idx]*env*Math.cos(omega0*t);
+        ii += sig[idx]*env*Math.sin(omega0*t);
+      }
+      mag[m*nScales+s] = Math.hypot(rr, ii)/Math.sqrt(a);
+    }
+  }
+  return {mag, frames, nScales, scales};
+}
+
+// Expose namespace
+const HIST = window.HIST = {
+  setupCanvas, fitWidth, fft, winHann, winHamming,
+  getAudioCtx, playBuffer, viridisLike,
+  synthPianoNote, sigChromaticScale, sigMixedMusic,
+  stftSpectrogram, cqtParams, cqtSpectrogram, scalogramMorlet
+};
+
+// Hero: animated atlas of all transforms — scrolling stripe of each
+(function heroAnim(){
+  const c = document.getElementById('heroCanvas');
+  if(!c) return;
+  const hostW=()=>Math.max(320, document.documentElement.clientWidth);
+  const hostH=()=>Math.max(400, Math.min(window.innerHeight, 900));
+  let ctx=setupCanvas(c, hostW(), hostH());
+  let W=hostW(), H=hostH();
+  const bands=[
+    {lab:'STFT',    col:[74,157,232],  n:32, off:0},
+    {lab:'Wavelet', col:[176,106,232], n:26, off:0.2},
+    {lab:'CQT',     col:[92,232,154],  n:24, off:0.4},
+    {lab:'MDCT',    col:[232,90,122],  n:40, off:0.6},
+    {lab:'MFCC',    col:[232,164,74],  n:13, off:0.8},
+  ];
+  let last=performance.now();
+  let phase=0;
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    phase += dt*0.25;
+    W=hostW(); H=hostH();
+    if(c.width!==Math.round(W*DPR) || c.height!==Math.round(H*DPR)) ctx=setupCanvas(c,W,H);
+    ctx.fillStyle='#0a0b0f'; ctx.fillRect(0,0,W,H);
+    const bandH = H/bands.length;
+    for(let i=0;i<bands.length;i++){
+      const b=bands[i];
+      const y0=i*bandH, y1=(i+1)*bandH;
+      for(let k=0;k<b.n;k++){
+        const t=(phase*0.7 + b.off + k/b.n)%1;
+        const pulse=Math.max(0,Math.sin(Math.PI*(t*2)%Math.PI))*0.8+0.2;
+        const alpha=0.22 + 0.5*pulse;
+        const col=b.col;
+        const x = t*W;
+        ctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${alpha})`;
+        const w = 3 + 4*pulse;
+        ctx.fillRect(x-w/2, y0, w, y1-y0);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// ── CH 8 demo: STFT vs CWT vs CQT on the same signal ──────────
+(function compareAll(){
+  const c = document.getElementById('compareAll');
+  if(!c) return;
+  const sigSel = document.getElementById('caSig');
+  const playBtn = document.getElementById('caPlay');
+  const SR = 16000;
+  let sig = null;
+  let stftData = null, cwtData = null, cqtData = null;
+
+  function build(){
+    const k = sigSel.value;
+    if(k==='mixed') sig = HIST.sigMixedMusic(3, SR);
+    else if(k==='chromatic') sig = HIST.sigChromaticScale(0.18, 130.81, 25, SR);
+    else sig = HIST.synthPianoNote(440, 2, SR);
+    stftData = HIST.stftSpectrogram(sig, 1024, 256, 1024);
+    cwtData = HIST.scalogramMorlet(sig, SR, 48, 40, 4000, 256);
+    const p = HIST.cqtParams(40, 4000, 12);
+    cqtData = HIST.cqtSpectrogram(sig, SR, p, 256);
+    cqtData.params = p;
+    draw();
+  }
+
+  let ctx, W, H=520;
+  function setup(){ W=HIST.fitWidth(c); ctx=setupCanvas(c,W,H); if(!sig) build(); else draw(); }
+
+  function drawPanel(data, axis, x0, y0, w, h, label){
+    let mx=1e-9;
+    for(let i=0;i<data.mag.length;i++) if(data.mag[i]>mx) mx=data.mag[i];
+    const frames = data.frames;
+    const bins = axis==='stft' ? Math.min(data.bins, Math.floor(4000/(SR/2)*data.bins))
+                 : (axis==='cwt' ? data.nScales : data.K);
+    const binsTotal = axis==='stft' ? data.bins : bins;
+    const img = ctx.createImageData(w,h);
+    for(let py=0;py<h;py++){
+      const kf = 1 - py/h;  // 0 at bottom, 1 at top
+      // Map display y -> bin index. For stft bin = linear; for cwt bin index is 'high scale index = low freq', so invert: scale[0]=high freq, scale[n-1]=low freq. For cqt same as stft (low bin=low freq)
+      let k;
+      if(axis==='stft') k = Math.floor(kf*bins);
+      else if(axis==='cwt') k = Math.floor((1-kf)*bins);   // flip: index 0 = high freq, put it at top
+      else k = Math.floor(kf*bins);
+      for(let px=0;px<w;px++){
+        const m = Math.floor(px/w*frames);
+        const v = data.mag[m*binsTotal + k] / mx;
+        const db = 20*Math.log10(v + 1e-9);
+        const u = Math.max(0,(db+60))/60;
+        const col = HIST.viridisLike(u);
+        const p=(py*w+px)*4;
+        img.data[p]=col[0]; img.data[p+1]=col[1]; img.data[p+2]=col[2]; img.data[p+3]=255;
+      }
+    }
+    ctx.putImageData(img, x0, y0);
+    ctx.strokeStyle='#2a2d3a'; ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
+    ctx.fillStyle='#d4d6e0'; ctx.font="12px 'Lucida Console',monospace";
+    ctx.fillText(label, x0+8, y0+16);
+  }
+
+  function draw(){
+    ctx.fillStyle='#12141c'; ctx.fillRect(0,0,W,H);
+    const pad=10;
+    const third = Math.floor((H-4*pad)/3);
+    drawPanel(stftData, 'stft', pad, pad, W-2*pad, third, 'STFT  linear frequency 0 – 4 kHz');
+    drawPanel(cwtData, 'cwt', pad, pad*2+third, W-2*pad, third, 'CWT  Morlet, log-scale 40 Hz – 4 kHz');
+    drawPanel(cqtData, 'cqt', pad, pad*3+2*third, W-2*pad, third, `CQT  12 bins/oct, 40 Hz – 4 kHz (${cqtData.K} bins)`);
+  }
+
+  sigSel.addEventListener('change', build);
+  playBtn.addEventListener('click', ()=>sig && HIST.playBuffer(sig, SR));
+  window.addEventListener('resize', setup);
+  setup();
+})();
+
+// BUILD_SENTINEL_JS
+})(); // end IIFE
+</script>
+
+</body>
+</html>
